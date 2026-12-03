@@ -23,8 +23,8 @@ button:hover{filter:brightness(1.12)}
 .tabs{display:flex;gap:6px;padding:10px 16px 0;overflow-x:auto;white-space:nowrap}
 .tabs button{background:var(--panel);border:1px solid var(--line);color:var(--mut);border-radius:99px;padding:6px 14px}
 .tabs button.on{background:var(--b1);color:#fff;border-color:var(--b1)}
-.wrap{padding:14px 16px 30px;max-width:1500px;margin:auto}
-.stats{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.wrap{padding:10px 0}
+.stats{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:6px;padding:0 16px}
 .chip{background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:6px 12px;font-size:13px}
 .chip b{color:var(--gold)}
 .fan{position:relative;z-index:0;isolation:isolate;overflow:hidden;cursor:pointer;margin-top:6px}
@@ -57,7 +57,7 @@ button:hover{filter:brightness(1.12)}
 /* popup */
 .stage{display:none;position:fixed;inset:0;z-index:50;background:rgba(3,8,24,.82);backdrop-filter:blur(6px);align-items:center;justify-content:center;flex-direction:column;gap:16px;padding:20px}
 .stage.on{display:flex}
-.env{position:relative;width:min(72vw,280px);aspect-ratio:5/8;animation:pop .6s cubic-bezier(.2,1.2,.4,1)}
+.env{position:relative;width:min(72vw,48vh,440px);aspect-ratio:5/8;animation:pop .6s cubic-bezier(.2,1.2,.4,1)}
 @keyframes pop{from{transform:scale(.15) rotate(-18deg);opacity:0}to{transform:none;opacity:1}}
 .env .back{position:absolute;inset:0;border-radius:14px;background:linear-gradient(160deg,var(--b1),var(--b2));border:3px solid var(--gold);box-shadow:0 18px 50px rgba(0,0,0,.6)}
 .env.win.go .back{animation:glow 1.3s ease-out 1.2s 2}
@@ -169,8 +169,8 @@ function renderGrid(){
   $('#tap').style.display=rem.length?'block':'none';
   if(!s.deck||!s.deck.length){g.style.height='auto';g.innerHTML='<div class="empty">Belum ada kartu.<br>Klik Pengaturan untuk mengisi hadiah, lalu Simpan &amp; buat kartu.</div>';return}
   if(!rem.length){g.style.height='auto';g.innerHTML='<div class="empty">Semua kartu sudah terbuka 🎉</div>';return}
-  const W=g.clientWidth||360,n=rem.length,cw=Math.max(84,Math.min(130,W*.2)),ch=cw*1.6,k=ch*.16;
-  geo={W,cw,k,sp:cw*.62};pos=Math.random()*n;
+  const W=g.clientWidth||360,n=rem.length,avail=Math.max(260,innerHeight-(g.getBoundingClientRect().top+scrollY)-60),cw=Math.max(84,Math.min((avail-80)/1.16/1.6,W*.4)),ch=cw*1.6,k=ch*.16;
+  geo={W,cw,k,sp:cw*.62,e:W/2/(cw*.62)+1.2};pos=Math.random()*n;
   g.style.height=(ch+k+80)+'px';
   g.innerHTML=rem.map((idx,j)=>{return `<div class="card" data-i="${idx}" style="width:${cw}px;transition:none"><div class="body"><div class="flap"></div><div class="seal"><img src="${LOGO}" alt=""></div></div></div>`}).join('');
   return;
@@ -247,7 +247,7 @@ function showStage(i){
   $('#ptxt').innerHTML=`<small>${c.p?'Selamat! Kartu #'+(i+1):'Kartu #'+(i+1)}</small><span style="font-size:${fs(t)}px;margin-top:6px">${esc(t)}</span>`;
   $('#paper').className='paper'+(c.p?'':' z');
   const env=$('#env');env.className='env'+(c.p?' win':'');
-  const st=$('#stage');st.classList.remove('done');st.classList.add('on');
+  const st=$('#stage');st.classList.remove('done');st.classList.add('on');$('#ptxt').style.zoom=env.offsetWidth/280;
   tm.forEach(clearTimeout);
   tm=[setTimeout(()=>env.classList.add('go'),650),setTimeout(()=>st.classList.add('done'),2200)];
   renderStats();
@@ -266,18 +266,18 @@ function frame(ts){
   const els=document.querySelectorAll('#grid .card'),n=els.length;
   if(!n)return;
   if(!$('#stage').classList.contains('on'))pos=(pos+dt*2)%n;
-  const edge=Math.min(5,n/2);
+  const edge=Math.min(geo.e,n/2);
   ds=[];
   els.forEach((el,j)=>{
     let d=(j+pos)%n;if(d>n/2)d-=n;
     const ad=Math.abs(d);ds[j]=ad;
     if(ad>edge){el.style.visibility='hidden';return}
-    const lift=Math.max(0,1-ad),t=d/5;
+    const lift=Math.max(0,1-ad),t=Math.max(-1,Math.min(1,d/geo.e));
     el.style.visibility='visible';
     el.style.opacity=n<3?1:Math.min(1,(edge-ad)/.8);
     el.style.left=(geo.W/2+d*geo.sp-geo.cw/2)+'px';
     el.style.zIndex=200-Math.round(ad*10);
-    el.style.transform=`translateY(${-geo.k*(1-t*t)-46*lift}px) rotate(${t*26}deg) scale(${1+.12*lift})`;
+    el.style.transform=`translateY(${-geo.k*(1-t*t)-geo.cw*.4*lift}px) rotate(${t*26}deg) scale(${1+.12*lift})`;
   });
 }
 requestAnimationFrame(frame);
