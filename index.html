@@ -265,7 +265,7 @@ function frame(ts){
   const dt=Math.min(.05,((ts-lastT)/1000)||0);lastT=ts;
   const els=document.querySelectorAll('#grid .card'),n=els.length;
   if(!n)return;
-  if(!$('#stage').classList.contains('on'))pos=(pos+dt*2)%n;
+  if(!$('#stage').classList.contains('on'))pos=(pos+dt*1.5)%n;
   const edge=Math.min(geo.e,n/2);
   ds=[];
   els.forEach((el,j)=>{
